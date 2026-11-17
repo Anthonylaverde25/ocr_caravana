@@ -41,7 +41,7 @@ export function ReceiveWithCaravansScreen() {
 
     Alert.alert(
       identifying ? 'Caravanas cargadas' : 'Recepción registrada',
-      `Se registraron ${reception.caravans.length} animales del DTE ${dte.dte_number}.`,
+      `Se registraron ${reception.caravans.length} animales ${dte.dte_number ? `del DTE ${dte.dte_number}` : 'sin DTE'}.`,
       [{ text: 'Aceptar', onPress: () => navigation.goBack() }]
     );
   };
@@ -52,7 +52,7 @@ export function ReceiveWithCaravansScreen() {
     <View style={styles.screen}>
       <AppHeader
         title={identifying ? 'Cargar caravanas' : 'Recibir y registrar'}
-        subtitle={`DTe ${dte.dte_number} · ${order.code}`}
+        subtitle={`${dte.dte_number ? `DTe ${dte.dte_number}` : 'Sin DTe'} · ${order.code}`}
         onBack={() => navigation.goBack()}
       />
 

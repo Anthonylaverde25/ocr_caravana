@@ -1,6 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Beef, Clock } from 'lucide-react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Beef, Clock, Boxes, ChevronRight } from 'lucide-react-native';
 import { HerdSummary } from '../../../infrastructure/api/HerdSummaryApi';
 import { colors, fonts, radius } from '../../reader/theme';
 import { Card } from '../ui/Card';
@@ -11,6 +11,8 @@ interface Props {
   loading: boolean;
   fromCache: boolean;
   companyName: string;
+  batchesCount?: number | null;
+  onOpenBatches?: () => void;
 }
 
 /** 1240 → "1.240". Built by hand: Intl support differs between Hermes builds. */
@@ -24,7 +26,7 @@ function time(iso: string): string {
 }
 
 /** The herd's head count: what the establishment is, before what is being done today. */
-export function HerdHero({ summary, loading, fromCache, companyName }: Props) {
+export function HerdHero({ summary, loading, fromCache, companyName, batchesCount, onOpenBatches }: Props) {
   return (
     <Card style={styles.card} padding={20}>
       <View style={styles.top}>
@@ -48,6 +50,24 @@ export function HerdHero({ summary, loading, fromCache, companyName }: Props) {
           </Text>
         </View>
       </View>
+
+      {batchesCount !== undefined && batchesCount !== null && (
+        <TouchableOpacity
+          style={styles.batchesBadge}
+          onPress={onOpenBatches}
+          activeOpacity={onOpenBatches ? 0.7 : 1}
+          disabled={!onOpenBatches}
+        >
+          <View style={styles.batchesIconCircle}>
+            <Boxes size={13} color={colors.primary} />
+          </View>
+          <Text style={styles.batchesText}>
+            <Text style={styles.batchesCountBold}>{thousands(batchesCount)}</Text>{' '}
+            {batchesCount === 1 ? 'lote propio' : 'lotes propios'}
+          </Text>
+          {onOpenBatches && <ChevronRight size={13} color={colors.muted} />}
+        </TouchableOpacity>
+      )}
 
       <View style={styles.divider} />
 
@@ -83,6 +103,35 @@ const styles = StyleSheet.create({
   caption: { flex: 1, paddingBottom: 8, gap: 1 },
   unit: { fontFamily: fonts.medium, fontSize: 16, color: colors.text },
   hint: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+  batchesBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primaryBg,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    marginTop: -4,
+  },
+  batchesIconCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  batchesText: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+  batchesCountBold: {
+    fontFamily: fonts.bold,
+    color: colors.primary,
+  },
   divider: { borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

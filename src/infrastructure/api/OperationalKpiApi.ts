@@ -1,4 +1,5 @@
 import { MMKV } from 'react-native-mmkv';
+import { AuthStore } from '../storage/AuthStore';
 import { api, errorMessage, isNoAnswer } from './ApiClient';
 
 export interface KpiOrderItem {
@@ -46,24 +47,26 @@ const storage = new MMKV({
   id: 'kpi-storage',
 });
 
-const CACHE_KEY = 'operational_kpis_cached';
+const cacheKey = (companyId: number) => `operational_kpis_cached:${companyId}`;
 
 export const OperationalKpiApi = {
   /**
    * Obtiene los KPIs operativos desde el backend Laravel o desde la caché local si está offline.
    */
-  async getOperationalKpis(): Promise<{ data: OperationalKpis; fromCache: boolean; error?: string }> {
+  async getOperationalKpis(companyId?: number): Promise<{ data: OperationalKpis; fromCache: boolean; error?: string }> {
+    const cid = companyId ?? (await AuthStore.get())?.company.id ?? 0;
     try {
       const response = await api.get<OperationalKpis>('/dashboard/operational-kpis');
       const data = response.data;
       
-      // Guardar en caché persistente offline
-      storage.set(CACHE_KEY, JSON.stringify(data));
+      // Guardar en caché persistente offline por empresa
+      storage.set(cacheKey(cid), JSON.stringify(data));
       
       return { data, fromCache: false };
     } catch (err) {
       const msg = errorMessage(err);
-      const cached = storage.getString(CACHE_KEY);
+      console.warn('[OperationalKpiApi] Error:', msg, (err as any)?.response?.status, (err as any)?.response?.data);
+      const cached = storage.getString(cacheKey(cid));
 
       if (cached) {
         try {

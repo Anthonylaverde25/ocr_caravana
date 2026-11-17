@@ -1,25 +1,16 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Clock } from 'lucide-react-native';
 import { useReader } from '../reader/ReaderContext';
 import { LocalRepo } from '../../infrastructure/storage/LocalRepo';
-import {
-  OperationalKpiApi,
-  OperationalKpis,
-  KpiCategoryData,
-} from '../../infrastructure/api/OperationalKpiApi';
-import { colors, fonts } from '../reader/theme';
+import { colors } from '../reader/theme';
 import { AppHeader, HeaderBand } from '../components/AppHeader';
-import { KpiDetailModal } from '../components/KpiDetailModal';
-import { FioriPendingDocsList } from '../components/FioriPendingDocsList';
 import { QuickActionsGrid } from '../components/home/QuickActionsGrid';
-import { Card } from '../components/ui/Card';
-import { SectionHeader } from '../components/ui/SectionHeader';
-import { StatusPill } from '../components/ui/StatusPill';
 import { HerdHero } from '../components/home/HerdHero';
+import { HerdCompositionCard } from '../components/home/HerdCompositionCard';
 import { MangaSessionCard } from '../components/home/MangaSessionCard';
 import { HerdSummaryApi, HerdSummaryResult } from '../../infrastructure/api/HerdSummaryApi';
+import { BatchApi } from '../../infrastructure/api/BatchApi';
 import { ShiftBufferSummary } from '../components/home/ShiftBufferSummary';
 
 export function HomeScreen() {
@@ -28,18 +19,12 @@ export function HomeScreen() {
   const companyId = auth?.company.id;
 
   const [herd, setHerd] = useState<HerdSummaryResult>({ summary: null, fromCache: false });
+  const [batchesCount, setBatchesCount] = useState<number | null>(null);
   const [loadingHerd, setLoadingHerd] = useState<boolean>(true);
 
   const [totalCount, setTotalCount] = useState<number>(0);
   const [pendingCount, setPendingCount] = useState<number>(0);
-
-  // KPIs de órdenes y documentos operativos
-  const [kpis, setKpis] = useState<OperationalKpis | null>(null);
-  const [loadingKpis, setLoadingKpis] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [isFromCache, setIsFromCache] = useState<boolean>(false);
-  const [selectedCategory, setSelectedCategory] = useState<KpiCategoryData | null>(null);
-  const [modalVisible, setModalVisible] = useState<boolean>(false);
 
   const isConnected = status.state === 'connected';
 
@@ -50,30 +35,30 @@ export function HomeScreen() {
     setPendingCount(pending.length);
   }, []);
 
-  const loadKpis = useCallback(async () => {
-    try {
-      const res = await OperationalKpiApi.getOperationalKpis();
-      setKpis(res.data);
-      setIsFromCache(res.fromCache);
-    } catch {
-      // Manejo con fallback silencioso a caché local
-    } finally {
-      setLoadingKpis(false);
-    }
-  }, []);
-
   const loadHerd = useCallback(async () => {
     if (companyId === undefined) return;
     setLoadingHerd(true);
-    setHerd(await HerdSummaryApi.get(companyId));
-    setLoadingHerd(false);
+    try {
+      const [herdRes, batchesRes] = await Promise.allSettled([
+        HerdSummaryApi.get(companyId),
+        BatchApi.listOwn(),
+      ]);
+      if (herdRes.status === 'fulfilled') {
+        setHerd(herdRes.value);
+      }
+      if (batchesRes.status === 'fulfilled') {
+        setBatchesCount(batchesRes.value.batches.length);
+      }
+    } finally {
+      setLoadingHerd(false);
+    }
   }, [companyId]);
 
   const loadAll = useCallback(async () => {
     refreshStats();
-    await Promise.all([loadKpis(), loadHerd()]);
+    await loadHerd();
     setRefreshing(false);
-  }, [refreshStats, loadKpis, loadHerd]);
+  }, [refreshStats, loadHerd]);
 
   useFocusEffect(
     useCallback(() => {
@@ -85,23 +70,6 @@ export function HomeScreen() {
     setRefreshing(true);
     void loadAll();
   }, [loadAll]);
-
-  const handleOpenCategoryDetail = (category: KpiCategoryData) => {
-    setSelectedCategory(category);
-    setModalVisible(true);
-  };
-
-  const formatLastUpdated = (isoString?: string) => {
-    if (!isoString) return '';
-    try {
-      const date = new Date(isoString);
-      const hours = date.getHours().toString().padStart(2, '0');
-      const minutes = date.getMinutes().toString().padStart(2, '0');
-      return `${hours}:${minutes}`;
-    } catch {
-      return '';
-    }
-  };
 
   return (
     <View style={styles.screenWrapper}>
@@ -126,6 +94,13 @@ export function HomeScreen() {
           loading={loadingHerd}
           fromCache={herd.fromCache}
           companyName={auth?.company.name ?? 'tu establecimiento'}
+          batchesCount={batchesCount}
+          onOpenBatches={() => navigation.navigate('OwnBatchesScreen')}
+        />
+
+        <HerdCompositionCard
+          demographics={herd.summary?.by_sex}
+          loading={loadingHerd}
         />
 
         <MangaSessionCard
@@ -143,45 +118,12 @@ export function HomeScreen() {
 
         <QuickActionsGrid onNavigate={(route) => navigation.navigate(route)} />
 
-        <View style={styles.section}>
-          <SectionHeader
-            title="Documentos pendientes"
-            actionLabel={kpis?.summary ? `${kpis.summary.total_pending_documents} docs` : undefined}
-            meta={
-              kpis?.summary?.last_updated_at ? (
-                <View style={styles.lastUpdatedRow}>
-                  <Clock size={12} color={colors.muted} />
-                  <Text style={styles.lastUpdatedText}>
-                    Actualizado {formatLastUpdated(kpis.summary.last_updated_at)}
-                  </Text>
-                  {isFromCache && <StatusPill label="Caché local" tone="warning" />}
-                </View>
-              ) : undefined
-            }
-          />
-
-          {loadingKpis && !kpis ? (
-            <Card style={styles.kpiLoadingBox}>
-              <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={styles.lastUpdatedText}>Sincronizando órdenes pendientes...</Text>
-            </Card>
-          ) : kpis ? (
-            <FioriPendingDocsList kpis={kpis} onSelectCategory={handleOpenCategoryDetail} />
-          ) : null}
-        </View>
-
         <ShiftBufferSummary
           totalCount={totalCount}
           pendingCount={pendingCount}
           onOpenHistory={() => navigation.navigate('Historial')}
         />
       </ScrollView>
-
-      <KpiDetailModal
-        visible={modalVisible}
-        category={selectedCategory}
-        onClose={() => setModalVisible(false)}
-      />
     </View>
   );
 }
@@ -189,8 +131,4 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screenWrapper: { flex: 1, backgroundColor: colors.background },
   container: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, gap: 24 },
-  section: { gap: 10 },
-  lastUpdatedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  lastUpdatedText: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
-  kpiLoadingBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
 });

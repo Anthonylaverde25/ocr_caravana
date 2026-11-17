@@ -45,18 +45,39 @@ export function AppHeader({
   greeting = false,
   extended = false,
 }: AppHeaderProps) {
-  const { auth, signOut, online } = useReader();
+  const { auth, signOut, selectCompany, online } = useReader();
 
   const companyName = subtitle || auth?.company?.name || 'Establecimiento Principal';
   const userName = auth?.userName || 'Operador';
   const userInitial = userName.charAt(0).toUpperCase();
   const now = new Date();
+  const companies = auth?.companies ?? [];
+
+  const handleSwitchCompany = () => {
+    if (companies.length <= 1) return;
+    Alert.alert(
+      'Cambiar establecimiento',
+      'Elegí la compañía / establecimiento propio con el que querés operar:',
+      [
+        ...companies.map((c) => ({
+          text: c.id === auth?.company?.id ? `✓ ${c.name}` : c.name,
+          onPress: () => {
+            void selectCompany(c.id);
+          },
+        })),
+        { text: 'Cancelar', style: 'cancel' as const },
+      ]
+    );
+  };
 
   const handleProfilePress = () => {
     Alert.alert(
       userName,
-      `Establecimiento: ${companyName}\nEstado: ${online ? 'Conectado a internet' : 'Modo fuera de línea'}`,
+      `Establecimiento: ${auth?.company?.name || companyName}\nEstado: ${online ? 'Conectado a internet' : 'Modo fuera de línea'}`,
       [
+        ...(companies.length > 1
+          ? [{ text: 'Cambiar establecimiento', onPress: handleSwitchCompany }]
+          : []),
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Cerrar sesión', style: 'destructive', onPress: () => signOut() },
       ]

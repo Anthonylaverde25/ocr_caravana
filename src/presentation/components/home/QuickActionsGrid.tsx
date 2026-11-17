@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Bluetooth, FileText, LayoutGrid, List, ScanSearch, Truck, LucideIcon } from 'lucide-react-native';
+import { Bluetooth, FileText, LayoutGrid, Package, ScanSearch, Truck, LucideIcon } from 'lucide-react-native';
 import { colors, fonts, radius, shadow } from '../../reader/theme';
 
 interface QuickAction {
@@ -14,10 +14,10 @@ interface QuickAction {
 const ACTIONS: QuickAction[] = [
   { key: 'lookup', label: 'Consultar', icon: ScanSearch, route: 'CaravanLookup' },
   { key: 'reader', label: 'Lector', icon: Bluetooth, route: 'Lector' },
+  { key: 'stock', label: 'Stock', icon: Package, route: 'StockScreen' },
   { key: 'sheets', label: 'Planillas', icon: FileText, route: 'Planillas', badge: 'IA' },
   { key: 'operations', label: 'Operaciones', icon: LayoutGrid, route: 'OperationsScreen' },
   { key: 'dte', label: 'DTe', icon: Truck, route: 'DteScreen' },
-  { key: 'history', label: 'Historial', icon: List, route: 'Historial' },
 ];
 
 /** Shortcut tiles, three per row (design ref image.png, "Invest by Category"). */

@@ -1,4 +1,4 @@
-export type MenuCategoryKey = 'OPERACIONES' | 'LOGISTICA';
+export type MenuCategoryKey = 'OPERACIONES' | 'LOGISTICA' | 'RODEOS';
 
 export interface MenuCategoryMeta {
   key: MenuCategoryKey;
@@ -26,11 +26,12 @@ export interface MenuItem {
     | 'shield-plus'
     | 'stethoscope'
     | 'arrow-right-left'
-    | 'file-text';
+    | 'file-text'
+    | 'boxes';
   iconColor: string;
   iconBg: string;
   available: boolean;
-  targetRoute: 'OperationsScreen' | 'DteScreen' | string;
+  targetRoute: 'OperationsScreen' | 'DteScreen' | 'OwnBatchesScreen' | 'PendingDocumentsScreen' | string;
   targetTab?: 'Home' | 'Lector' | 'Planillas' | 'Historial';
   badgeLabel: string;
 }
@@ -46,6 +47,11 @@ export interface QuickActionItem {
 }
 
 export const MENU_CATEGORIES: MenuCategoryMeta[] = [
+  {
+    key: 'RODEOS',
+    label: 'Rodeos & Lotes',
+    description: 'Control de lotes propios, hacienda en finca y entore',
+  },
   {
     key: 'OPERACIONES',
     label: 'Operaciones de Campo',
@@ -90,6 +96,20 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
 
 export const ALL_MENU_ITEMS: MenuItem[] = [
   {
+    id: 'lotes',
+    title: 'Lotes Propios',
+    category: 'RODEOS',
+    categoryLabel: 'RODEOS & TROPAS',
+    subtitle: 'Lotes propios y agrupaciones',
+    description: 'Control de rodeos en finca propia, cabezas asignadas, pesadas promedio, estado operativo y entore.',
+    iconName: 'boxes',
+    iconColor: '#059669',
+    iconBg: '#ECFDF5',
+    available: true,
+    targetRoute: 'OwnBatchesScreen',
+    badgeLabel: 'LOTES',
+  },
+  {
     id: 'operaciones',
     title: 'Operaciones',
     category: 'OPERACIONES',
@@ -116,5 +136,33 @@ export const ALL_MENU_ITEMS: MenuItem[] = [
     available: true,
     targetRoute: 'DteScreen',
     badgeLabel: 'DTE SENASA',
+  },
+  {
+    id: 'documentos_pendientes',
+    title: 'Documentos Pendientes',
+    category: 'OPERACIONES',
+    categoryLabel: 'ACTIVIDADES DE CAMPO',
+    subtitle: 'Órdenes operativas y de manga',
+    description: 'Órdenes de entrada, partos, transferencias y destetes pendientes de conciliar o ejecutar.',
+    iconName: 'file-text',
+    iconColor: '#D97706',
+    iconBg: '#FEF3C7',
+    available: true,
+    targetRoute: 'PendingDocumentsScreen',
+    badgeLabel: 'PENDIENTES',
+  },
+  {
+    id: 'stock_consumos',
+    title: 'Stock & Consumos',
+    category: 'RODEOS',
+    categoryLabel: 'DEPÓSITO & INSUMOS',
+    subtitle: 'Artículos almacenables y consumo por lote',
+    description: 'Control de stock en depósito principal, costo promedio ponderado, proveedores de insumos y carga de consumos.',
+    iconName: 'boxes',
+    iconColor: '#059669',
+    iconBg: '#ECFDF5',
+    available: true,
+    targetRoute: 'StockScreen',
+    badgeLabel: 'STOCK',
   },
 ];

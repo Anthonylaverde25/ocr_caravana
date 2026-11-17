@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
-import { ClipboardList, Truck, ChevronRight, ScanSearch, LucideIcon } from 'lucide-react-native';
+import { ClipboardList, Truck, ChevronRight, ScanSearch, Boxes, FileClock, Package, LucideIcon } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { colors, fonts, radius, shadow } from '../reader/theme';
 import { AppHeader } from '../components/AppHeader';
@@ -28,6 +28,24 @@ const MODULES: MenuModule[] = [
     action: 'Abrir la consulta',
   },
   {
+    route: 'OwnBatchesScreen',
+    icon: Boxes,
+    tag: 'Rodeos y tropas',
+    title: 'Lotes',
+    subtitle: 'Lotes propios y agrupaciones',
+    description: 'Control de rodeos en finca propia, cabezas asignadas, pesadas promedio, consumos por lote y entore.',
+    action: 'Ver lotes propios',
+  },
+  {
+    route: 'StockScreen',
+    icon: Package,
+    tag: 'Depósito e insumos',
+    title: 'Stock & Consumos',
+    subtitle: 'Artículos almacenables y consumo por lote',
+    description: 'Consultá saldos del depósito principal, costo promedio ponderado, proveedores de insumos y registrá consumos.',
+    action: 'Abrir stock y consumos',
+  },
+  {
     route: 'OperationsScreen',
     icon: ClipboardList,
     tag: 'Actividades de campo',
@@ -44,6 +62,15 @@ const MODULES: MenuModule[] = [
     subtitle: 'Control de hacienda y guías de tránsito',
     description: 'Hacienda en tránsito, compras externas, verificación de caravanas y recepción con DTe.',
     action: 'Ver tropas y documentos',
+  },
+  {
+    route: 'PendingDocumentsScreen',
+    icon: FileClock,
+    tag: 'Ciclo productivo',
+    title: 'Documentos pendientes',
+    subtitle: 'Órdenes operativas de manga',
+    description: 'Órdenes de entrada, partos, transferencias y destetes pendientes de conciliar o ejecutar.',
+    action: 'Revisar documentos',
   },
 ];
 

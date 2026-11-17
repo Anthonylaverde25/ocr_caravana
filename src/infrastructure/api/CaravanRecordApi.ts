@@ -13,7 +13,9 @@ const NO_RENSPA = 'NO_DEFINIDO';
 
 interface CaravanJson {
   id: number;
-  identification: string;
+  /** Null for a calf born without its tag; never the case here, since a record opens from a read tag. */
+  identification: string | null;
+  label?: string;
   sex: string | null;
   category_name: string | null;
   subcategory_name: string | null;
@@ -73,7 +75,7 @@ function toRecord(c: CaravanJson): AnimalRecord {
   const gestation = c.active_gestation;
   return {
     id: c.id,
-    identification: c.identification,
+    identification: c.identification ?? c.label ?? '',
     sex: c.sex === 'M' || c.sex === 'H' ? (c.sex as Sex) : null,
     categoryName: c.category_name,
     subcategoryName: c.subcategory_name,

@@ -11,6 +11,7 @@ describe('menuCatalog', () => {
     expect(uniqueKeys.size).toBe(keys.length);
     expect(keys).toContain('OPERACIONES');
     expect(keys).toContain('LOGISTICA');
+    expect(keys).toContain('RODEOS');
   });
 
   it('all menu items have unique IDs and belong to existing categories', () => {
@@ -19,6 +20,9 @@ describe('menuCatalog', () => {
     expect(uniqueIds.size).toBe(ids.length);
     expect(ids).toContain('operaciones');
     expect(ids).toContain('dte');
+    expect(ids).toContain('lotes');
+    expect(ids).toContain('documentos_pendientes');
+    expect(ids).toContain('stock_consumos');
 
     const validCategoryKeys = new Set(MENU_CATEGORIES.map((c) => c.key));
     ALL_MENU_ITEMS.forEach((item) => {
@@ -29,13 +33,16 @@ describe('menuCatalog', () => {
     });
   });
 
-  it('menu items define valid target routes for operations and dte', () => {
+  it('menu items define valid target routes for operations, dte, batches, stock and pending docs', () => {
     const availableItems = ALL_MENU_ITEMS.filter((i) => i.available);
-    expect(availableItems.length).toBe(2);
+    expect(availableItems.length).toBe(5);
 
     const routes = availableItems.map((item) => item.targetRoute);
     expect(routes).toContain('OperationsScreen');
     expect(routes).toContain('DteScreen');
+    expect(routes).toContain('OwnBatchesScreen');
+    expect(routes).toContain('PendingDocumentsScreen');
+    expect(routes).toContain('StockScreen');
   });
 
   it('quick actions define valid target tabs and unique IDs', () => {

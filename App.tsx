@@ -13,6 +13,9 @@ import { HomeScreen } from './src/presentation/screens/HomeScreen';
 import { OperationsScreen } from './src/presentation/screens/OperationsScreen';
 import { CaravanLookupScreen } from './src/presentation/screens/CaravanLookupScreen';
 import { DteScreen } from './src/presentation/screens/DteScreen';
+import { OwnBatchesScreen } from './src/presentation/screens/OwnBatchesScreen';
+import { StockScreen } from './src/presentation/screens/StockScreen';
+import { PendingDocumentsScreen } from './src/presentation/screens/PendingDocumentsScreen';
 import { ReceiveWithCaravansScreen } from './src/presentation/screens/ReceiveWithCaravansScreen';
 import { HistoryScreen } from './src/presentation/screens/HistoryScreen';
 import { WorkTemplateScanScreen } from './src/presentation/screens/WorkTemplateScanScreen';
@@ -137,6 +140,27 @@ function AppNavigation() {
         <RootStack.Screen
           name="DteScreen"
           component={DteScreen}
+          options={{
+            animation: 'slide_from_right',
+          }}
+        />
+        <RootStack.Screen
+          name="OwnBatchesScreen"
+          component={OwnBatchesScreen}
+          options={{
+            animation: 'slide_from_right',
+          }}
+        />
+        <RootStack.Screen
+          name="StockScreen"
+          component={StockScreen}
+          options={{
+            animation: 'slide_from_right',
+          }}
+        />
+        <RootStack.Screen
+          name="PendingDocumentsScreen"
+          component={PendingDocumentsScreen}
           options={{
             animation: 'slide_from_right',
           }}

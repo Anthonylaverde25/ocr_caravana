@@ -1,18 +1,20 @@
 import axios from 'axios';
 import { MMKV } from 'react-native-mmkv';
 import type { ReceptionTroop, RowError } from '../../core/entry-orders/reception';
+import { AuthStore } from '../storage/AuthStore';
 import { api, isNoAnswer, unwrap } from './ApiClient';
 
 const storage = new MMKV({
   id: 'entry-order-storage',
 });
-const CACHE_KEY = 'entry_orders_cached';
-const CACHE_AT_KEY = 'entry_orders_cached_at';
+const cacheKey = (companyId: number) => `entry_orders_cached:${companyId}`;
+const cacheAtKey = (companyId: number) => `entry_orders_cached_at:${companyId}`;
 
 export interface EntryOrderDteSummary {
   id: number;
-  dte_number: string;
-  dte_date: string;
+  /** Null while the paper is still to come: the head move all the same. */
+  dte_number: string | null;
+  dte_date: string | null;
   head_count: number;
   received_count: number;
   caravaned_count: number;
@@ -128,18 +130,19 @@ export const EntryOrderApi = {
    * copy kept is shown and said so; any answer of the server — even an error — is not hidden
    * behind an old copy, which could list orders that no longer exist.
    */
-  async list(): Promise<EntryOrderList> {
+  async list(companyId?: number): Promise<EntryOrderList> {
+    const cid = companyId ?? (await AuthStore.get())?.company.id ?? 0;
     try {
       const res = await api.get<EntryOrderSummary[] | { data: EntryOrderSummary[] }>('/entry-orders');
       const orders = unwrap(res.data);
-      storage.set(CACHE_KEY, JSON.stringify(orders));
-      storage.set(CACHE_AT_KEY, new Date().toISOString());
+      storage.set(cacheKey(cid), JSON.stringify(orders));
+      storage.set(cacheAtKey(cid), new Date().toISOString());
       return { orders, offlineSince: null };
     } catch (err) {
-      const cached = isNoAnswer(err) ? storage.getString(CACHE_KEY) : undefined;
+      const cached = isNoAnswer(err) ? storage.getString(cacheKey(cid)) : undefined;
       if (cached) {
         try {
-          return { orders: JSON.parse(cached) as EntryOrderSummary[], offlineSince: storage.getString(CACHE_AT_KEY) ?? null };
+          return { orders: JSON.parse(cached) as EntryOrderSummary[], offlineSince: storage.getString(cacheAtKey(cid)) ?? null };
         } catch {
           // A broken copy is no copy.
         }

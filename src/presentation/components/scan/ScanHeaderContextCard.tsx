@@ -1,8 +1,18 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
-import { ChevronDown, ChevronUp, FileText, Calendar, Tag, ShieldCheck } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Building2, Calendar, ChevronDown, ChevronUp, FileText, ShieldCheck, Tag, X } from 'lucide-react-native';
+import type { Provider } from '../../../core/providers/types';
+import { WorkTemplateCode, WorkTemplateContext } from '../../../core/work-templates/types';
+import { ProviderApi } from '../../../infrastructure/api/ProviderApi';
 import { colors, fonts, radius } from '../../reader/theme';
-import { WorkTemplateContext, WorkTemplateCode } from '../../../core/work-templates/types';
 
 interface ScanHeaderContextCardProps {
   templateCode: WorkTemplateCode;
@@ -20,12 +30,35 @@ export function ScanHeaderContextCard({
   onContextChange,
 }: ScanHeaderContextCardProps) {
   const [isExpanded, setIsExpanded] = useState(true);
+  const [providerModalOpen, setProviderModalOpen] = useState(false);
+  const [livestockProviders, setLivestockProviders] = useState<Provider[]>([]);
+
+  useEffect(() => {
+    if (!providerModalOpen) return;
+    let active = true;
+    ProviderApi.list('livestock').then(({ providers }) => {
+      if (active) setLivestockProviders(providers);
+    });
+    return () => {
+      active = false;
+    };
+  }, [providerModalOpen]);
 
   const handleFieldChange = (field: keyof WorkTemplateContext, value: string) => {
     onContextChange({
       ...context,
       [field]: value,
     });
+  };
+
+  const handleSelectProvider = (provider: Provider) => {
+    const firstFarmRenspa = provider.farms?.[0]?.renspa;
+    onContextChange({
+      ...context,
+      provider_cuit: provider.cuit || '',
+      ...(firstFarmRenspa ? { provider_renspa: firstFarmRenspa } : {}),
+    });
+    setProviderModalOpen(false);
   };
 
   return (
@@ -123,9 +156,18 @@ export function ScanHeaderContextCard({
               </View>
             ) : (
               <View style={styles.fieldBox}>
-                <View style={styles.fieldLabelRow}>
-                  <ShieldCheck size={12} color={colors.muted} />
-                  <Text style={styles.fieldLabel}>CUIT Proveedor</Text>
+                <View style={styles.fieldLabelBetween}>
+                  <View style={styles.fieldLabelRow}>
+                    <ShieldCheck size={12} color={colors.muted} />
+                    <Text style={styles.fieldLabel}>CUIT Proveedor de Hacienda</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.pickProviderBtn}
+                    onPress={() => setProviderModalOpen(true)}
+                  >
+                    <Building2 size={12} color={colors.primary} />
+                    <Text style={styles.pickProviderBtnText}>Elegir proveedor</Text>
+                  </TouchableOpacity>
                 </View>
                 <TextInput
                   style={styles.input}
@@ -139,6 +181,51 @@ export function ScanHeaderContextCard({
           </View>
         </View>
       )}
+
+      <Modal
+        visible={providerModalOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setProviderModalOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Elegí el proveedor de hacienda</Text>
+              <TouchableOpacity onPress={() => setProviderModalOpen(false)}>
+                <X size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={styles.modalList}>
+              {livestockProviders.length === 0 ? (
+                <Text style={styles.emptyModalText}>
+                  No hay proveedores de hacienda registrados en este establecimiento.
+                </Text>
+              ) : (
+                livestockProviders.map((prov) => (
+                  <TouchableOpacity
+                    key={prov.id}
+                    style={styles.modalOption}
+                    onPress={() => handleSelectProvider(prov)}
+                  >
+                    <Text style={styles.modalOptionTitle}>{prov.name}</Text>
+                    <Text style={styles.modalOptionMeta}>
+                      {[
+                        prov.cuit ? `CUIT ${prov.cuit}` : 'Sin CUIT',
+                        prov.farms?.[0]?.renspa
+                          ? `RENSPA ${prov.farms[0].renspa}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  </TouchableOpacity>
+                ))
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -210,6 +297,11 @@ const styles = StyleSheet.create({
   fieldBox: {
     gap: 4,
   },
+  fieldLabelBetween: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   fieldLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -220,6 +312,20 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     color: colors.textSecondary,
   },
+  pickProviderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryBg,
+  },
+  pickProviderBtnText: {
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    color: colors.primary,
+  },
   input: {
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
@@ -227,7 +333,59 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontFamily: fonts.regular, fontSize: 13,
+    fontFamily: fonts.regular,
+    fontSize: 13,
     color: colors.text,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    maxHeight: '70%',
+    paddingBottom: 24,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+  },
+  modalTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    color: colors.text,
+  },
+  modalList: {
+    paddingHorizontal: 16,
+  },
+  modalOption: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+    gap: 2,
+  },
+  modalOptionTitle: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.text,
+  },
+  modalOptionMeta: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    color: colors.muted,
+  },
+  emptyModalText: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.muted,
+    paddingVertical: 20,
+    textAlign: 'center',
   },
 });

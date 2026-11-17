@@ -88,7 +88,7 @@ export function ReceiveDteModal({
 
       Alert.alert(
         'Ingreso registrado',
-        `Se registraron ${parsedReceived} cabezas del DTE ${dte.dte_number}.`,
+        `Se registraron ${parsedReceived} cabezas ${dte.dte_number ? `del DTE ${dte.dte_number}` : 'sin DTE'}.`,
         [{ text: 'Aceptar', onPress: () => { onSuccess(); onClose(); } }]
       );
     } catch (err) {
@@ -113,7 +113,7 @@ export function ReceiveDteModal({
               </View>
               <View>
                 <Text style={styles.title}>Ingresar DTE</Text>
-                <Text style={styles.subtitle}>{dte.dte_number}</Text>
+                <Text style={styles.subtitle}>{dte.dte_number ?? 'Sin DTe'}</Text>
               </View>
             </View>
             <TouchableOpacity onPress={onClose} disabled={loading} style={styles.closeBtn}>
