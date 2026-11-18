@@ -57,7 +57,8 @@ export function toDisplayItems(orders: EntryOrderSummary[]): DteDisplayItem[] {
         origin_renspa: order.farm?.renspa,
         accepts_reception: Boolean(order.accepts_reception && dte.pending_count > 0),
         rawDte: dte,
-        hasDte: true,
+        // Head loaded "Sin DTE" are not received until the paper is attached on the web.
+        hasDte: dte.dte_number != null,
         uncaravaned: dte.uncaravaned_count ?? 0,
         order,
       }));
