@@ -16,6 +16,7 @@ Forma parte del ecosistema `proyecto_jhoangel/`:
 |---|---|
 | `../api-laravel` | API REST multi-tenant (Sanctum + Stancl). Contrato de los endpoints que consume esta app. Tiene su propio `AGENTS.md`. |
 | `../Fuse-React-v16.0.0-vitejs-skeleton` | Frontend web (ERP). |
+| `../rxna-app-mobile` | Otra versión de la app móvil, en Kotlin Multiplatform, para incursionar en Kotlin (plantilla inicial). Convive con esta, no la reemplaza. Tiene su propio `AGENTS.md`. |
 | `../AGENTS.md` | Protocolo global *XIMON \| GANADERO v1* (aplica también acá, resumido abajo). |
 | `../analisis_requerimientos` | Análisis y planes de implementación en Markdown. Los anteriores están en `planes_antiguos_pendientes_evaluar/`. |
 
